@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KipatoLink — Login</title>
+
+<!-- Google font (Poppins) -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Font Awesome for icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<!-- Your firebase init (keeps same pattern you used) -->
+<script type="module" src="js/firebase-init.js"></script>
+
+<style>
+  :root{
+    --left-grad-1: #6b46c1; /* purple */
+    --left-grad-2: #2772b8; /* deep blue */
+    --accent-blue: #2ea0e6; /* bright blue accent for button (tweaked) */
+    --accent-blue-2: #1e7fd7;
+    --muted: #6b7280;
+    --card-radius: 12px;
+    --shadow: 0 10px 30px rgba(20,30,60,0.12);
+  }
+
+  html,body{height:100%; margin:0; font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; background: linear-gradient(180deg, #eef2f7 0%, #f6f8fb 100%);}
+
+  /* Outer center wrapper */
+  .wrap{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    padding:24px;
+  }
+
+  /* main container that looks like screenshot */
+  .panel {
+    width: 1100px;
+    max-width: calc(100% - 40px);
+    height: 680px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: white;
+  }
+
+  /* left blue gradient area */
+  .left {
+    padding: 54px 56px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--left-grad-1) 0%, var(--left-grad-2) 100%);
+    position: relative;
+  }
+
+  /* subtle inner rounded overlay on left (like screenshot) */
+  .left::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:100%;
+    /* faint darker vertical fade */
+    background: linear-gradient(90deg, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0.06) 100%);
+    pointer-events:none;
+    mix-blend-mode: overlay;
+  }
+
+  .brand {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:28px;
+  }
+
+  .brand .logo {
+    width:46px;
+    height:34px;
+    border-radius:6px;
+    background: rgba(255,255,255,0.12);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:18px;
+  }
+
+  .brand h1{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+
+  .welcome {
+    font-size:32px;
+    font-weight:700;
+    margin: 10px 0 18px 0;
+  }
+
+  .left p.lead {
+    margin:0 0 22px 0;
+    color: rgba(255,255,255,0.92);
+    max-width: 320px;
+    line-height:1.5;
+    font-size:15px;
+    font-weight:400;
+  }
+
+  .features {
+    margin-top:18px;
+    list-style:none;
+    padding:0;
+    color: #e6f6ff;
+    font-weight:500;
+    font-size:15px;
+  }
+
+  .features li{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin:12px 0;
+  }
+
+  .features li .dot{
+    width:18px; height:18px; border-radius:50%;
+    background: #16a34a;
+    display:inline-flex; align-items:center; justify-content:center;
+    color:white; font-size:11px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+
+  /* right white card */
+  .right {
+    padding: 36px 46px;
+    background: #fff;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  .heading{
+    text-align:center;
+    margin-bottom:18px;
+  }
+
+  .heading h2{
+    margin:0;
+    color:#1f3a57;
+    font-size:22px;
+    font-weight:700;
+  }
+
+  .heading p{
+    margin:8px 0 0 0;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  /* secure box like image */
+  .secure-box {
+    margin:18px auto 22px auto;
+    max-width: 78%;
+    border-radius:8px;
+    border:1px solid rgba(34,101,191,0.09);
+    background: rgba(48, 119, 196, 0.06);
+    padding:14px 16px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    color:#105ea8;
+    font-weight:600;
+    font-size:14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+
+  .secure-box i{
+    background: rgba(255,255,255,0.6);
+    width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+    border-radius:8px; color:#0b4f85;
+  }
+
+  form.login-form{
+    width:100%;
+    margin-top:6px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .field {
+    position:relative;
+  }
+
+  .field label{
+    display:block;
+    font-size:13px;
+    margin-bottom:8px;
+    color:#1f3a57;
+    font-weight:600;
+  }
+
+  .input {
+    width:100%;
+    height:46px;
+    border-radius:10px;
+    border:1px solid #e6e9ef;
+    padding:12px 14px 12px 44px;
+    font-size:15px;
+    outline:none;
+    color:#0f1724;
+    box-sizing:border-box;
+  }
+
+  .input::placeholder{ color:#9aa4b2; }
+
+  .icon-left{
+    position:absolute;
+    top:38px;
+    left:14px;
+    transform: translateY(-50%);
+    color:#6b7280;
+    font-size:16px;
+  }
+
+  /* error variant (red border) */
+  .input.error {
+    border-color: #f44336;
+    box-shadow: 0 0 0 4px rgba(244,67,54,0.06);
+  }
+
+  .helper {
+    font-size:13px;
+    color:#f44336;
+    margin-top:6px;
+    display:none;
+  }
+
+  .helper.show{ display:block; }
+
+  .controls {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:6px;
+  }
+
+  .controls .left-opts{
+    display:flex; gap:10px; align-items:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  .controls a{
+    color: #2b82d6; text-decoration:none; font-size:13px;
+  }
+
+  .login-btn {
+    margin-top: 10px;
+    height:48px;
+    border-radius:10px;
+    border:none;
+    background: linear-gradient(180deg, var(--accent-blue) 0%, var(--accent-blue-2) 100%);
+    color:white;
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+
+  .login-btn:active{ transform: translateY(1px); }
+  .login-btn i{ font-size:14px; }
+
+  .small-note{
+    text-align:center;
+    margin-top:18px;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  .small-note a{ color:#2b82d6; text-decoration:none; font-weight:600; }
+
+  /* responsive adjustments */
+  @media (max-width: 920px){
+    .panel{ height:auto; grid-template-columns: 1fr; width:100%; max-width:960px; }
+    .left{ padding:28px; height:320px; }
+    .right{ padding:28px; }
+    .heading h2{ font-size:20px; }
+  }
+
+  @media (max-width:480px){
+    .wrap{ padding:12px; }
+    .left{ padding:18px; }
+    .right{ padding:18px; }
+    .welcome{ font-size:24px; }
+    .panel{ border-radius:10px; }
+    .secure-box{ max-width:100%; font-size:13px; padding:10px; }
+    .brand h1{ font-size:18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel" role="main" aria-labelledby="login-heading">
+      <!-- LEFT -->
+      <aside class="left" aria-hidden="false">
+        <div class="brand" aria-hidden="true">
+          <div class="logo">
+            <i class="fa-solid fa-wallet" style="font-size:18px;"></i>
+          </div>
+          <h1>KipatoLink</h1>
+        </div>
+
+        <div>
+          <div class="welcome">Welcome Back!</div>
+          <p class="lead">Sign in to your KipatoLink account to manage your finances, track investments, and access exclusive features.</p>
+
+          <ul class="features" aria-hidden="true">
+            <li><span class="dot"><i class="fa-solid fa-check" style="font-size:10px;"></i></span> Secure & Protected</li>
+            <li><span class="dot"><i class="fa-solid fa-check" style="font-size:10px;"></i></span> Real-time Updates</li>
+            <li><span class="dot"><i class="fa-solid fa-check" style="font-size:10px;"></i></span> 24/7 Account Access</li>
+            <li><span class="dot"><i class="fa-solid fa-check" style="font-size:10px;"></i></span> Investment Insights</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- RIGHT -->
+      <section class="right">
+        <div class="heading">
+          <h2 id="login-heading">Login to Your Account</h2>
+          <p>Enter your credentials to continue</p>
+        </div>
+
+        <div class="secure-box" aria-hidden="true">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div style="flex:1;">
+            <div style="font-weight:700;">Secure Login</div>
+            <div style="font-size:13px; color:#0b4f85; opacity:0.9; margin-top:2px; font-weight:500;">Your financial security is our top priority</div>
+          </div>
+        </div>
+
+        <!-- messages -->
+        <div id="firebase-error" class="helper" role="alert" aria-live="polite" style="color:#b91c1c;"></div>
+        <div id="success-message" class="helper" role="status" aria-live="polite" style="color:#065f46;"></div>
+
+        <form id="login-form" class="login-form" autocomplete="on" novalidate>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <i class="fa-solid fa-envelope icon-left" aria-hidden="true"></i>
+            <input id="email" class="input" type="email" name="email" placeholder="Enter your email address" required autocomplete="email" />
+            <div id="email-help" class="helper">Email address is required</div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <i class="fa-solid fa-lock icon-left" aria-hidden="true"></i>
+            <input id="password" class="input" type="password" name="password" placeholder="Enter your password" required autocomplete="current-password" />
+            <div id="password-help" class="helper">Password is required</div>
+          </div>
+
+          <div class="controls" style="margin-top:6px;">
+            <div class="left-opts">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:500;">
+                <input type="checkbox" id="remember" style="transform:scale(1.02);" />
+                Remember me
+              </label>
+            </div>
+            <div><a href="forgot.html">Forgot Password?</a></div>
+          </div>
+
+          <button type="submit" class="login-btn" aria-label="Login">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Login
+          </button>
+
+          <div class="small-note">Don't have an account? <a href="register.html">Create Account</a></div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Firebase signIn script kept; uses the same import you used -->
+  <script type="module">
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+    // firebase-init.js should set window.auth to your initialized auth instance
+    const auth = window.auth;
+
+    const loginForm = document.getElementById('login-form');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const firebaseError = document.getElementById('firebase-error');
+    const successMessage = document.getElementById('success-message');
+    const emailHelp = document.getElementById('email-help');
+    const passwordHelp = document.getElementById('password-help');
+
+    function clearErrors(){
+      firebaseError.textContent = '';
+      firebaseError.style.display = 'none';
+      successMessage.textContent = '';
+      successMessage.style.display = 'none';
+      emailInput.classList.remove('error');
+      passwordInput.classList.remove('error');
+      emailHelp.classList.remove('show');
+      passwordHelp.classList.remove('show');
+    }
+
+    function showError(message, field){
+      firebaseError.textContent = message;
+      firebaseError.style.display = 'block';
+      if(field === 'email'){
+        emailInput.classList.add('error');
+        emailHelp.textContent = message;
+        emailHelp.classList.add('show');
+      } else if(field === 'password'){
+        passwordInput.classList.add('error');
+        passwordHelp.textContent = message;
+        passwordHelp.classList.add('show');
+      }
+    }
+
+    loginForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      clearErrors();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if(!email){
+        showError('Email address is required', 'email');
+        return;
+      }
+      if(!password){
+        showError('Password is required', 'password');
+        return;
+      }
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        successMessage.textContent = "✅ Login successful! Redirecting...";
+        successMessage.style.display = 'block';
+
+        // short delay then redirect
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 1200);
+      } catch (err) {
+        console.error("Firebase login error:", err);
+        // Map common firebase codes to friendly messages exactly as screenshot style
+        if(err && err.code){
+          if(err.code === "auth/user-not-found"){
+            showError("No account found with this email.", "email");
+          } else if(err.code === "auth/wrong-password"){
+            showError("Incorrect password. Try again.", "password");
+          } else if(err.code === "auth/invalid-email"){
+            showError("Invalid email address.", "email");
+          } else {
+            showError(err.message || "Authentication error. Please try again.");
+          }
+        } else {
+          showError(err.message || "Authentication error. Please try again.");
+        }
+      }
+    });
+  </script>
+</body>
+</html>

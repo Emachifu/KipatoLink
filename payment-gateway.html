@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <title>KipatoLink Deposit</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f4f6fa;
+      text-align: center;
+      padding: 40px;
+    }
+    .card {
+      background: white;
+      width: 360px;
+      margin: auto;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    button {
+      background: #6c63ff;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #514bd2;
+    }
+    #msg {
+      margin-top: 15px;
+      color: #333;
+      font-weight: 500;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>KipatoLink Deposit</h2>
+    <input type="text" id="phone" placeholder="Ingiza namba ya simu (255...)" />
+    <input type="number" id="amount" placeholder="Kiasi cha kulipa (TZS)" />
+    <button onclick="sendDeposit()">Tuma Maombi</button>
+    <p id="msg"></p>
+  </div>
+
+  <script>
+    async function sendDeposit() {
+      const phone = document.getElementById("phone").value.trim();
+      const amount = document.getElementById("amount").value.trim();
+      const msg = document.getElementById("msg");
+
+      if (!phone  !amount) {
+        msg.innerText = "⚠️ Tafadhali jaza namba na kiasi.";
+        return;
+      }
+
+      msg.innerText = "⏳ Inatuma ombi lako...";
+
+      try {
+        const res = await fetch("https://api.fastlipa.com/api/create-transaction", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer FastLipa_OgOXGZgj21l12vBaaiXTeVN",
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            name: "KIPATOLINK",
+            number: phone,
+            amount: Number(amount),
+            currency: "TZS",
+            reference: "KIPATOLINK-" + Date.now(),
+            callback_url: "https://kipatolink.com/api/callback",
+            reason: "Deposit to KipatoLink"
+          })
+        });
+
+   const response = await res.json();
+const tranID = response?.data?.tranID;
+
+if (response.status === "success") {
+  msg.innerHTML = `✅ Ombi limetumwa!<br>Transaction ID: <b>${tranID}</b>`;
+} else {
+  msg.innerHTML = `❌ Tatizo: ${response.message  "Haikufanikiwa kutuma ombi."}`;
+}
+
+      } catch (err) {
+        console.error("Error:", err);
+        msg.innerText = "🚫 Imeshindikana kutuma ombi. Angalia mtandao au API yako.";
+      }
+    }
+  </script>
+</body>
+</html>

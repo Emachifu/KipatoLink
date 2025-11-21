@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KipatoLink Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></script>
+<script type="module" src="js/firebase-init.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  :root {
+    --primary: #2563eb;
+    --secondary: #1d4ed8;
+    --accent: #10b981;
+    --light: #f8fafc;
+    --dark: #1e293b;
+    --text: #334155;
+    --text-light: #64748b;
+    --card-bg: #ffffff;
+    --body-bg: #f1f5f9;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  body.dark-theme {
+    --primary: #3b82f6;
+    --secondary: #2563eb;
+    --accent: #34d399;
+    --light: #1e293b;
+    --dark: #f8fafc;
+    --text: #e2e8f0;
+    --text-light: #94a3b8;
+    --card-bg: #334155;
+    --body-bg: #1e293b;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  body {
+    background-color: var(--body-bg);
+    color: var(--text);
+    transition: all 0.3s ease;
+    padding-bottom: 80px;
+  }
+
+  .container {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: calc(100vh - 80px);
+  }
+
+  .page {
+    display: none;
+  }
+
+  .page.active {
+    display: block;
+  }
+
+  /* Header Styles */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--primary);
+  }
+
+  .header-icons {
+    display: flex;
+    gap: 15px;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #ef4444;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Card Styles */
+  .card {
+    background-color: var(--card-bg);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .virtual-card {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .card-logo {
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .card-type {
+    font-size: 14px;
+    opacity: 0.9;
+    font-weight: 500;
+  }
+
+  .card-menu {
+    color: white;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+
+  .card-balance {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 10px 0;
+  }
+
+  .card-details {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+  }
+
+  .card-user {
+    font-size: 16px;
+  }
+
+  .card-phone {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+
+  .member-since {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 5px;
+  }
+
+  /* Action Buttons */
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--card-bg);
+    color: var(--text);
+    font-weight: bold;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .action-btn.deposit {
+    background-color: var(--accent);
+    color: white;
+  }
+
+  /* Investment Plans */
+  .section-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 20px 0 15px;
+    color: var(--text);
+  }
+
+  .plans-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .plan-card {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .plan-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .plan-info {
+    flex: 1;
+  }
+
+  .plan-name {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: var(--primary);
+  }
+
+  .plan-amount {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .plan-profit {
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .plan-btn {
+    padding: 10px 15px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+    margin-left: 15px;
+    transition: background-color 0.2s ease;
+  }
+
+  .plan-btn:hover {
+    background-color: var(--secondary);
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    background-color: var(--card-bg);
+    padding: 15px 10px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 400px;
+    margin: 0 auto;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-light);
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    min-width: 60px;
+  }
+
+  .nav-item.active {
+    color: var(--primary);
+    background-color: rgba(37, 99, 235, 0.1);
+  }
+
+  .nav-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-item.active .nav-icon {
+    transform: scale(1.1);
+  }
+
+  .nav-label {
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* Customer Page Styles */
+  .page-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .support-option {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .support-option:hover {
+    transform: translateY(-2px);
+  }
+
+  .support-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    font-size: 18px;
+  }
+
+  .support-text {
+    flex: 1;
+  }
+
+  .support-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+
+  .support-desc {
+    font-size: 14px;
+    color: var(--text-light);
+  }
+
+  /* Profile Page Styles */
+  .profile-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .profile-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin-right: 15px;
+  }
+
+  .profile-info h2 {
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+
+  .profile-info p {
+    color: var(--text-light);
+  }
+
+  .profile-menu {
+    list-style: none;
+  }
+
+  .profile-item {
+    padding: 15px;
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .profile-item:hover {
+    transform: translateX(5px);
+  }
+
+  .profile-icon {
+    margin-right: 15px;
+    font-size: 18px;
+    color: var(--primary);
+  }
+
+  /* Settings Styles */
+  .settings-form {
+    margin-top: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    background-color: var(--card-bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .save-btn:hover {
+    background-color: var(--secondary);
+  }
+
+  /* Modal Styles */
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    display: none;
+  }
+
+  .modal.active {
+    display: flex;
+  }
+
+  .modal-content {
+    background-color: var(--card-bg);
+    border-radius: 15px;
+    padding: 20px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: var(--shadow);
+    margin: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .modal-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--text);
+  }
+
+  .close-modal {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background-color: var(--primary);
+    color: white;
+  }
+
+  .btn-secondary {
+    background-color: #e2e8f0;
+    color: var(--text);
+  }
+
+  /* Deposit Instructions Styles */
+  .deposit-instructions {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .instruction-step {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 10px;
+    background-color: var(--body-bg);
+    border-radius: 8px;
+  }
+
+  .step-number {
+    width: 24px;
+    height: 24px;
+    background-color: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    margin-right: 10px;
+  }
+
+  .step-text {
+    flex: 1;
+    font-size: 14px;
+  }
+
+  /* Notification Panel */
+  .notification-panel {
+    position: fixed;
+    top: 0;
+    right: -300px;
+    width: 300px;
+    height: 100%;
+    background-color: var(--card-bg);
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    transition: right 0.3s ease;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .notification-panel.active {
+    right: 0;
+  }
+
+  .notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .notification-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--text);
+  }
+
+  .close-notifications {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .notification-item {
+    padding: 15px;
+    background-color: var(--body-bg);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .notification-desc {
+    font-size: 14px;
+    color: var(--text-light);
+  }
+
+  .notification-time {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 5px;
+  }
+
+  /* Overlay for notifications */
+  .overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    z-index: 99;
+  }
+
+  .overlay.active {
+    display: block;
+  }
+
+  /* Payment Gateway Styles */
+  .payment-option {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .payment-option:hover {
+    transform: translateY(-2px);
+  }
+
+  .payment-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    font-size: 18px;
+  }
+
+  .payment-text {
+    flex: 1;
+  }
+
+  .payment-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+
+  .payment-desc {
+    font-size: 14px;
+    color: var(--text-light);
+  }
+
+  .payment-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  .payment-success {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: var(--accent);
+  }
+
+  .payment-failed {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+  }
+
+  .payment-processing {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: var(--primary);
+  }
+
+  /* USSD Modal Styles */
+  .ussd-modal {
+    background-color: var(--card-bg);
+    border-radius: 15px;
+    padding: 20px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: var(--shadow);
+    margin: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .ussd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .ussd-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--text);
+  }
+
+  .ussd-code {
+    background-color: var(--body-bg);
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--primary);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .ussd-instructions {
+    background-color: var(--body-bg);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .ussd-step {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 10px;
+    background-color: var(--card-bg);
+    border-radius: 8px;
+  }
+
+  .ussd-step-number {
+    width: 24px;
+    height: 24px;
+    background-color: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    margin-right: 10px;
+  }
+
+  .ussd-step-text {
+    flex: 1;
+    font-size: 14px;
+  }
+
+  .ussd-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .ussd-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .ussd-btn-primary {
+    background-color: var(--primary);
+    color: white;
+  }
+
+  .ussd-btn-secondary {
+    background-color: #e2e8f0;
+    color: var(--text);
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 400px) {
+    .container {
+      padding: 15px;
+    }
+    
+    .bottom-nav {
+      padding: 12px 8px;
+    }
+    
+    .nav-item {
+      padding: 5px 8px;
+      min-width: 55px;
+    }
+    
+    .nav-label {
+      font-size: 10px;
+    }
+
+    .plan-card {
+      padding: 15px;
+    }
+
+    .plan-btn {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Dashboard Page -->
+  <div class="page dashboard-page active">
+    <div class="header">
+      <div class="logo">KipatoLink</div>
+      <div class="header-icons">
+        <button class="icon-btn notification-btn">
+          <i class="fas fa-bell"></i>
+          <span class="notification-badge">3</span>
+        </button>
+        <button class="icon-btn theme-toggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Virtual Card -->
+    <div class="card virtual-card">
+      <div class="card-header">
+        <div>
+          <div class="card-logo">KipatoLink</div>
+          <div class="card-type">Visa Card</div>
+        </div>
+        <button class="card-menu">
+          )))
+        </button>
+      </div>
+      <div class="card-balance" id="card-balance">TZS 0.00</div>
+      <div class="card-details">
+        <div>
+          <div class="card-user" id="card-user-name">Loading...</div>
+          <div class="card-phone" id="card-phone">Loading...</div>
+        </div>
+        <div class="member-since">Member since 2025</div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button class="action-btn deposit" id="deposit-btn">
+        <i class="fas fa-arrow-down"></i> Deposit
+      </button>
+      <button class="action-btn" id="withdraw-btn">
+        <i class="fas fa-arrow-up"></i> Withdraw
+      </button>
+    </div>
+
+    <!-- Investment Plans -->
+    <div class="section-title">Investment Plans</div>
+    <div class="plans-grid">
+      <!-- Starter Plan -->
+      <div class="plan-card">
+        <div class="plan-info">
+          <div class="plan-name">Starter Plan</div>
+          <div class="plan-amount">Tsh 3,500</div>
+          <div class="plan-profit">Profit 3.34% per day</div>
+        </div>
+        <button class="plan-btn invest-btn" data-plan="Starter Plan" data-amount="3500">
+          Invest Now
+        </button>
+      </div>
+
+      <!-- Smart Plan -->
+      <div class="plan-card">
+        <div class="plan-info">
+          <div class="plan-name">Smart Plan</div>
+          <div class="plan-amount">Tsh 5,500</div>
+          <div class="plan-profit">Profit 3.34% per day</div>
+        </div>
+        <button class="plan-btn invest-btn" data-plan="Smart Plan" data-amount="5500">
+          Invest Now
+        </button>
+      </div>
+
+      <!-- Premium Plan -->
+      <div class="plan-card">
+        <div class="plan-info">
+          <div class="plan-name">Premium Plan</div>
+          <div class="plan-amount">Tsh 10,500</div>
+          <div class="plan-profit">Profit 3.34% per day</div>
+        </div>
+        <button class="plan-btn invest-btn" data-plan="Premium Plan" data-amount="10500">
+          Invest Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Page -->
+  <div class="page customer-page">
+    <div class="header">
+      <div class="logo">Customer Support</div>
+      <div class="header-icons">
+        <button class="icon-btn theme-toggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="page-title">Get Help & Support</div>
+
+    <div class="support-option">
+      <div class="support-icon">
+        <i class="fab fa-whatsapp"></i>
+      </div>
+      <div class="support-text">
+        <div class="support-title">WhatsApp Support</div>
+        <div class="support-desc">Chat with our team on WhatsApp</div>
+      </div>
+    </div>
+
+    <div class="support-option">
+      <div class="support-icon">
+        <i class="fas fa-phone"></i>
+      </div>
+      <div class="support-text">
+        <div class="support-title">Call Support</div>
+        <div class="support-desc">Reach us directly by phone</div>
+      </div>
+    </div>
+
+    <div class="support-option">
+      <div class="support-icon">
+        <i class="fab fa-telegram"></i>
+      </div>
+      <div class="support-text">
+        <div class="support-title">Telegram Support</div>
+        <div class="support-desc">Join us on Telegram</div>
+      </div>
+    </div>
+
+    <div class="support-option">
+      <div class="support-icon">
+        <i class="fas fa-envelope"></i>
+      </div>
+      <div class="support-text">
+        <div class="support-title">Email Support</div>
+        <div class="support-desc">Send us an email anytime</div>
+      </div>
+    </div>
+
+    <div class="support-option">
+      <div class="support-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="support-text">
+        <div class="support-title">Join our WhatsApp Group</div>
+        <div class="support-desc">Connect with other KipatoLink users</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Page -->
+  <div class="page profile-page">
+    <div class="header">
+      <div class="logo">Profile</div>
+      <div class="header-icons">
+        <button class="icon-btn theme-toggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="profile-header">
+      <div class="profile-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="profile-info">
+        <h2 id="profile-user-name">Loading...</h2>
+        <p id="profile-user-phone">Loading...</p>
+      </div>
+    </div>
+
+    <ul class="profile-menu">
+      <li class="profile-item" id="transaction-history-btn">
+        <div class="profile-icon">
+          <i class="fas fa-history"></i>
+        </div>
+        <div>Transaction History</div>
+      </li>
+      <li class="profile-item" id="investment-status-btn">
+        <div class="profile-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div>Investment Status</div>
+      </li>
+      <li class="profile-item" id="payment-gateway-btn">
+        <div class="profile-icon">
+          <i class="fas fa-credit-card"></i>
+        </div>
+        <div>Payment Gateway</div>
+      </li>
+      <li class="profile-item" id="settings-btn">
+        <div class="profile-icon">
+          <i class="fas fa-cog"></i>
+        </div>
+        <div>Settings</div>
+      </li>
+      <li class="profile-item" id="logout-btn">
+        <div class="profile-icon">
+          <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <div>Logout</div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Settings Page -->
+  <div class="page settings-page">
+    <div class="header">
+      <button class="icon-btn back-btn">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <div class="logo">Settings</div>
+      <div class="header-icons">
+        <button class="icon-btn theme-toggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="page-title">Account Settings</div>
+
+    <div class="settings-form">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" id="user-name-input" placeholder="John Doe">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="text" class="form-input" id="phone-number" readonly>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Change Password</label>
+        <input type="password" class="form-input" id="old-password" placeholder="Old Password">
+        <input type="password" class="form-input" id="new-password" placeholder="New Password" style="margin-top: 10px;">
+        <input type="password" class="form-input" id="repeat-password" placeholder="Repeat New Password" style="margin-top: 10px;">
+      </div>
+
+      <button class="save-btn" id="save-settings">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Payment Gateway Page -->
+  <div class="page payment-gateway-page">
+    <div class="header">
+      <button class="icon-btn back-btn">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <div class="logo">Payment Gateway</div>
+      <div class="header-icons">
+        <button class="icon-btn theme-toggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="page-title">Choose Payment Method</div>
+
+    <div class="payment-option" id="mpesa-payment">
+      <div class="payment-icon">
+        <i class="fas fa-mobile-alt"></i>
+      </div>
+      <div class="payment-text">
+        <div class="payment-title">M-Pesa</div>
+        <div class="payment-desc">Pay with M-Pesa mobile money</div>
+      </div>
+    </div>
+
+    <div class="payment-option" id="tigopesa-payment">
+      <div class="payment-icon">
+        <i class="fas fa-mobile-alt"></i>
+      </div>
+      <div class="payment-text">
+        <div class="payment-title">Tigo Pesa</div>
+        <div class="payment-desc">Pay with Tigo Pesa mobile money</div>
+      </div>
+    </div>
+
+    <div class="payment-option" id="airtelmoney-payment">
+      <div class="payment-icon">
+        <i class="fas fa-mobile-alt"></i>
+      </div>
+      <div class="payment-text">
+        <div class="payment-title">Airtel Money</div>
+        <div class="payment-desc">Pay with Airtel Money</div>
+      </div>
+    </div>
+
+    <div class="payment-option" id="halopesa-payment">
+      <div class="payment-icon">
+        <i class="fas fa-mobile-alt"></i>
+      </div>
+      <div class="payment-text">
+        <div class="payment-title">Halopesa</div>
+        <div class="payment-desc">Pay with Halopesa mobile money</div>
+      </div>
+    </div>
+
+    <div class="payment-option" id="ttcl-payment">
+      <div class="payment-icon">
+        <i class="fas fa-mobile-alt"></i>
+      </div>
+      <div class="payment-text">
+        <div class="payment-title">TTCL</div>
+        <div class="payment-desc">Pay with TTCL mobile money</div>
+      </div>
+    </div>
+
+    <div class="payment-option" id="ussd-payment">
+      <div class="payment-icon">
+        <i class="fas fa-phone"></i>
+      </div>
+      <div class="payment-text">
+        <div class="payment-title">USSD Payment</div>
+        <div class="payment-desc">Pay using USSD code dialing</div>
+      </div>
+    </div>
+
+    <div class="payment-option" id="card-payment">
+      <div class="payment-icon">
+        <i class="fas fa-credit-card"></i>
+      </div>
+      <div class="payment-text">
+        <div class="payment-title">Credit/Debit Card</div>
+        <div class="payment-desc">Pay with Visa, Mastercard, or American Express</div>
+      </div>
+    </div>
+
+    <div id="payment-status" style="display: none;"></div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item active" data-page="dashboard">
+    <i class="fas fa-wallet nav-icon"></i>
+    <span class="nav-label">Wallet</span>
+  </div>
+  <div class="nav-item" data-page="customer">
+    <i class="fas fa-headset nav-icon"></i>
+    <span class="nav-label">Customer</span>
+  </div>
+  <div class="nav-item" data-page="profile">
+    <i class="fas fa-user nav-icon"></i>
+    <span class="nav-label">Profile</span>
+  </div>
+</div>
+
+<!-- Notification Panel -->
+<div class="notification-panel">
+  <div class="notification-header">
+    <div class="notification-title">Notifications</div>
+    <button class="close-notifications">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  <div class="notification-item">
+    <div class="notification-title">New Investment Plan</div>
+    <div class="notification-desc">Silver Plan is now available with higher returns</div>
+    <div class="notification-time">2 hours ago</div>
+  </div>
+  <div class="notification-item">
+    <div class="notification-title">Deposit Successful</div>
+    <div class="notification-desc">Your deposit of TZS 10,000 has been processed</div>
+    <div class="notification-time">1 day ago</div>
+  </div>
+  <div class="notification-item">
+    <div class="notification-title">Welcome to KipatoLink</div>
+    <div class="notification-desc">Start investing with as little as TZS 3,500</div>
+    <div class="notification-time">3 days ago</div>
+  </div>
+</div>
+
+<!-- Overlay for notifications -->
+<div class="overlay"></div>
+
+<!-- Deposit Modal -->
+<div class="modal" id="deposit-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Deposit Funds</div>
+      <button class="close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="deposit-instructions">
+      <h4 style="margin-bottom: 15px; color: var(--primary);">Deposit Instructions</h4>
+      <div class="instruction-step">
+        <div class="step-number">1</div>
+        <div class="step-text">Go to your mobile money menu (M-Pesa, Tigo Pesa, Airtel Money, Halopesa, TTCL)</div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number">2</div>
+        <div class="step-text">Select "Send Money" or "Lipa Number"</div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number">3</div>
+        <div class="step-text">Enter this number: <strong id="deposit-phone-number">Loading...</strong></div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number">4</div>
+        <div class="step-text">Enter the amount you want to deposit</div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number">5</div>
+        <div class="step-text">Complete the transaction with your PIN</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Enter Amount You Deposited (TZS)</label>
+      <input type="number" class="form-input" id="deposit-amount" placeholder="Enter deposited amount">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Payment Method Used</label>
+      <select class="form-input" id="deposit-method">
+        <option value="M-Pesa">M-Pesa (Vodacom)</option>
+        <option value="Tigo Pesa">Tigo Pesa</option>
+        <option value="Airtel Money">Airtel Money</option>
+        <option value="Halopesa">Halopesa</option>
+        <option value="TTCL">TTCL</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-secondary close-modal">Cancel</button>
+      <button class="btn btn-primary" id="confirm-deposit">Confirm Deposit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal" id="withdraw-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Withdraw Funds</div>
+      <button class="close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Amount (TZS)</label>
+      <input type="number" class="form-input" id="withdraw-amount" placeholder="Enter amount">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Withdrawal Method</label>
+      <select class="form-input" id="withdraw-method">
+        <option value="M-Pesa">M-Pesa</option>
+        <option value="Tigo Pesa">Tigo Pesa</option>
+        <option value="Airtel Money">Airtel Money</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary close-modal">Cancel</button>
+      <button class="btn btn-primary" id="confirm-withdraw">Withdraw</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invest Modal -->
+<div class="modal" id="invest-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="invest-modal-title">Invest in Plan</div>
+      <button class="close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Selected Plan</label>
+      <input type="text" class="form-input" id="selected-plan" readonly>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Amount (TZS)</label>
+      <input type="number" class="form-input" id="plan-amount" readonly>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Daily Profit</label>
+      <input type="text" class="form-input" id="daily-profit" readonly>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary close-modal">Cancel</button>
+      <button class="btn btn-primary" id="confirm-invest">Confirm Investment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal" id="payment-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="payment-modal-title">Complete Payment</div>
+      <button class="close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Payment Method</label>
+      <input type="text" class="form-input" id="payment-method" readonly>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Amount (TZS)</label>
+      <input type="number" class="form-input" id="payment-amount" placeholder="Enter amount">
+    </div>
+    <div class="form-group" id="phone-input-group">
+      <label class="form-label">Phone Number</label>
+      <input type="text" class="form-input" id="payment-phone" placeholder="Enter your phone number">
+    </div>
+    <div class="form-group" id="card-input-group" style="display: none;">
+      <label class="form-label">Card Number</label>
+      <input type="text" class="form-input" id="card-number" placeholder="1234 5678 9012 3456">
+    </div>
+    <div class="form-group" id="card-details-group" style="display: none;">
+      <div style="display: flex; gap: 10px;">
+        <div style="flex: 1;">
+          <label class="form-label">Expiry Date</label>
+          <input type="text" class="form-input" id="card-expiry" placeholder="MM/YY">
+        </div>
+        <div style="flex: 1;">
+          <label class="form-label">CVV</label>
+          <input type="text" class="form-input" id="card-cvv" placeholder="123">
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary close-modal">Cancel</button>
+      <button class="btn btn-primary" id="confirm-payment">Pay Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- USSD Payment Modal -->
+<div class="modal" id="ussd-modal">
+  <div class="ussd-modal">
+    <div class="ussd-header">
+      <div class="ussd-title">USSD Payment</div>
+      <button class="close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="ussd-code" id="ussd-code-display">*150*88#</div>
+    
+    <div class="ussd-instructions">
+      <h4 style="margin-bottom: 15px; color: var(--primary);">Payment Instructions</h4>
+      <div class="ussd-step">
+        <div class="ussd-step-number">1</div>
+        <div class="ussd-step-text">Dial the USSD code shown above</div>
+      </div>
+      <div class="ussd-step">
+        <div class="ussd-step-number">2</div>
+        <div class="ussd-step-text">Follow the prompts to complete payment</div>
+      </div>
+      <div class="ussd-step">
+        <div class="ussd-step-number">3</div>
+        <div class="ussd-step-text">Enter your PIN when prompted</div>
+      </div>
+      <div class="ussd-step">
+        <div class="ussd-step-number">4</div>
+        <div class="ussd-step-text">Wait for confirmation message</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Amount (TZS)</label>
+      <input type="number" class="form-input" id="ussd-amount" placeholder="Enter amount">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Payment Method</label>
+      <select class="form-input" id="ussd-method">
+        <option value="M-Pesa">M-Pesa (Vodacom)</option>
+        <option value="Tigo Pesa">Tigo Pesa</option>
+        <option value="Airtel Money">Airtel Money</option>
+        <option value="Halopesa">Halopesa</option>
+        <option value="TTCL">TTCL</option>
+      </select>
+    </div>
+
+    <div class="ussd-actions">
+      <button class="ussd-btn ussd-btn-secondary close-modal">Cancel</button>
+      <button class="ussd-btn ussd-btn-primary" id="initiate-ussd">Initiate USSD Payment</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+import { doc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+
+const auth = window.auth;
+const db = window.db;
+
+// DOM Elements
+const pages = document.querySelectorAll('.page');
+const navItems = document.querySelectorAll('.nav-item');
+const logoutBtn = document.getElementById('logout-btn');
+const cardUserNameEl = document.getElementById("card-user-name");
+const cardPhoneEl = document.getElementById("card-phone");
+const cardBalanceEl = document.getElementById("card-balance");
+const profileUserNameEl = document.getElementById("profile-user-name");
+const profileUserPhoneEl = document.getElementById("profile-user-phone");
+const userNameInput = document.getElementById("user-name-input");
+const phoneNumberInput = document.getElementById("phone-number");
+const saveSettingsBtn = document.getElementById("save-settings");
+const notificationBtn = document.querySelector('.notification-btn');
+const notificationPanel = document.querySelector('.notification-panel');
+const closeNotifications = document.querySelector('.close-notifications');
+const overlay = document.querySelector('.overlay');
+const themeToggle = document.querySelectorAll('.theme-toggle');
+const investBtns = document.querySelectorAll('.invest-btn');
+const depositBtn = document.getElementById('deposit-btn');
+const withdrawBtn = document.getElementById('withdraw-btn');
+const depositModal = document.getElementById('deposit-modal');
+const withdrawModal = document.getElementById('withdraw-modal');
+const investModal = document.getElementById('invest-modal');
+const paymentModal = document.getElementById('payment-modal');
+const ussdModal = document.getElementById('ussd-modal');
+const closeModalBtns = document.querySelectorAll('.close-modal');
+const selectedPlanInput = document.getElementById('selected-plan');
+const planAmountInput = document.getElementById('plan-amount');
+const dailyProfitInput = document.getElementById('daily-profit');
+const confirmInvestBtn = document.getElementById('confirm-invest');
+const confirmDepositBtn = document.getElementById('confirm-deposit');
+const confirmWithdrawBtn = document.getElementById('confirm-withdraw');
+const depositAmountInput = document.getElementById('deposit-amount');
+const withdrawAmountInput = document.getElementById('withdraw-amount');
+const depositPhoneNumberEl = document.getElementById('deposit-phone-number');
+const backBtn = document.querySelector('.back-btn');
+const settingsBtn = document.getElementById('settings-btn');
+const paymentGatewayBtn = document.getElementById('payment-gateway-btn');
+const paymentOptions = document.querySelectorAll('.payment-option');
+const paymentMethodInput = document.getElementById('payment-method');
+const paymentAmountInput = document.getElementById('payment-amount');
+const paymentPhoneInput = document.getElementById('payment-phone');
+const cardNumberInput = document.getElementById('card-number');
+const cardExpiryInput = document.getElementById('card-expiry');
+const cardCvvInput = document.getElementById('card-cvv');
+const phoneInputGroup = document.getElementById('phone-input-group');
+const cardInputGroup = document.getElementById('card-input-group');
+const cardDetailsGroup = document.getElementById('card-details-group');
+const confirmPaymentBtn = document.getElementById('confirm-payment');
+const paymentStatusEl = document.getElementById('payment-status');
+const initiateUssdBtn = document.getElementById('initiate-ussd');
+const ussdAmountInput = document.getElementById('ussd-amount');
+const ussdMethodInput = document.getElementById('ussd-method');
+const ussdCodeDisplay = document.getElementById('ussd-code-display');
+
+const appId = "investmentApp";
+
+// Navigation functionality
+function showPage(pageName) {
+  pages.forEach(page => page.classList.remove('active'));
+  document.querySelector(`.${pageName}-page`).classList.add('active');
+  
+  navItems.forEach(nav => {
+    nav.classList.remove('active');
+    if (nav.getAttribute('data-page') === pageName) {
+      nav.classList.add('active');
+    }
+  });
+}
+
+// Navigation event listeners
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    const pageName = item.getAttribute('data-page');
+    showPage(pageName);
+  });
+});
+
+// Profile menu event listeners
+document.getElementById('transaction-history-btn').addEventListener('click', () => {
+  alert('Transaction History - Coming Soon!');
+});
+
+document.getElementById('investment-status-btn').addEventListener('click', () => {
+  alert('Investment Status - Coming Soon!');
+});
+
+settingsBtn.addEventListener('click', () => {
+  showPage('settings');
+});
+
+paymentGatewayBtn.addEventListener('click', () => {
+  showPage('payment-gateway');
+});
+
+backBtn.addEventListener('click', () => {
+  showPage('profile');
+});
+
+// Notification functionality
+notificationBtn.addEventListener('click', () => {
+  notificationPanel.classList.add('active');
+  overlay.classList.add('active');
+});
+
+closeNotifications.addEventListener('click', () => {
+  notificationPanel.classList.remove('active');
+  overlay.classList.remove('active');
+});
+
+overlay.addEventListener('click', () => {
+  notificationPanel.classList.remove('active');
+  overlay.classList.remove('active');
+});
+
+// Theme toggle
+themeToggle.forEach(button => {
+  button.addEventListener('click', () => {
+    document.body.classList.toggle('dark-theme');
+    const icon = button.querySelector('i');
+    if (document.body.classList.contains('dark-theme')) {
+      icon.classList.remove('fa-moon');
+      icon.classList.add('fa-sun');
+    } else {
+      icon.classList.remove('fa-sun');
+      icon.classList.add('fa-moon');
+    }
+  });
+});
+
+// Deposit functionality
+depositBtn.addEventListener('click', () => {
+  depositModal.classList.add('active');
+});
+
+confirmDepositBtn.addEventListener('click', async () => {
+  const amount = parseFloat(depositAmountInput.value);
+  const method = document.getElementById('deposit-method').value;
+  
+  if (amount && amount > 0) {
+    const currentBalance = parseFloat(cardBalanceEl.textContent.replace('TZS ', '').replace(/,/g, ''));
+    const newBalance = currentBalance + amount;
+    
+    // Update UI
+    cardBalanceEl.textContent = `TZS ${newBalance.toLocaleString()}`;
+    
+    // Update Firebase
+    try {
+      const userDocRef = doc(db, `artifacts/${appId}/users/${auth.currentUser.uid}/profile/main`);
+      await updateDoc(userDocRef, {
+        balance: newBalance,
+        transactions: arrayUnion({
+          type: 'deposit',
+          amount: amount,
+          method: method,
+          date: new Date().toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          status: 'completed'
+        })
+      });
+    } catch (error) {
+      console.error("Error updating deposit:", error);
+    }
+    
+    depositModal.classList.remove('active');
+    depositAmountInput.value = '';
+    
+    alert(`✅ Deposit Successful!\n\nAmount: TZS ${amount.toLocaleString()}\nMethod: ${method}\n\nYour balance has been updated.`);
+  } else {
+    alert('Please enter a valid amount');
+  }
+});
+
+// Withdraw functionality
+withdrawBtn.addEventListener('click', () => {
+  withdrawModal.classList.add('active');
+});
+
+confirmWithdrawBtn.addEventListener('click', async () => {
+  const amount = parseFloat(withdrawAmountInput.value);
+  const method = document.getElementById('withdraw-method').value;
+  
+  if (amount && amount > 0) {
+    const currentBalance = parseFloat(cardBalanceEl.textContent.replace('TZS ', '').replace(/,/g, ''));
+    
+    if (amount <= currentBalance) {
+      const newBalance = currentBalance - amount;
+      
+      // Update UI
+      cardBalanceEl.textContent = `TZS ${newBalance.toLocaleString()}`;
+      
+      // Update Firebase
+      try {
+        const userDocRef = doc(db, `artifacts/${appId}/users/${auth.currentUser.uid}/profile/main`);
+        await updateDoc(userDocRef, {
+          balance: newBalance,
+          transactions: arrayUnion({
+            type: 'withdraw',
+            amount: amount,
+            method: method,
+            date: new Date().toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            }),
+            status: 'completed'
+          })
+        });
+      } catch (error) {
+        console.error("Error updating withdrawal:", error);
+      }
+      
+      withdrawModal.classList.remove('active');
+      withdrawAmountInput.value = '';
+      
+      alert(`✅ Withdrawal Successful!\n\nAmount: TZS ${amount.toLocaleString()}\nMethod: ${method}\n\nYour balance has been updated.`);
+    } else {
+      alert('Insufficient balance');
+    }
+  } else {
+    alert('Please enter a valid amount');
+  }
+});
+
+// Invest functionality
+investBtns.forEach(button => {
+  button.addEventListener('click', () => {
+    const plan = button.getAttribute('data-plan');
+    const amount = parseInt(button.getAttribute('data-amount'));
+    const dailyProfit = (amount * 0.0334).toFixed(2);
+    
+    document.getElementById('invest-modal-title').textContent = `Invest in ${plan}`;
+    selectedPlanInput.value = plan;
+    planAmountInput.value = amount;
+    dailyProfitInput.value = `TZS ${dailyProfit} per day`;
+    
+    investModal.classList.add('active');
+  });
+});
+
+confirmInvestBtn.addEventListener('click', async () => {
+  const plan = selectedPlanInput.value;
+  const amount = parseInt(planAmountInput.value);
+  const currentBalance = parseFloat(cardBalanceEl.textContent.replace('TZS ', '').replace(/,/g, ''));
+  
+  if (amount <= currentBalance) {
+    const newBalance = currentBalance - amount;
+    
+    // Update UI
+    cardBalanceEl.textContent = `TZS ${newBalance.toLocaleString()}`;
+    
+    // Update Firebase
+    try {
+      const userDocRef = doc(db, `artifacts/${appId}/users/${auth.currentUser.uid}/profile/main`);
+      await updateDoc(userDocRef, {
+        balance: newBalance,
+        investments: arrayUnion({
+          plan: plan,
+          amount: amount,
+          profit: (amount * 0.0334 * 30).toFixed(2),
+          status: 'active',
+          date: new Date().toLocaleDateString(),
+          dailyProfit: (amount * 0.0334).toFixed(2)
+        }),
+        transactions: arrayUnion({
+          type: 'investment',
+          amount: amount,
+          method: plan,
+          date: new Date().toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          status: 'completed'
+        })
+      });
+    } catch (error) {
+      console.error("Error updating investment:", error);
+    }
+    
+    investModal.classList.remove('active');
+    alert(`✅ Investment Successful!\n\nPlan: ${plan}\nAmount: TZS ${amount.toLocaleString()}\n\nYour investment has been activated.`);
+  } else {
+    alert('Insufficient balance for this investment');
+  }
+});
+
+// Payment Gateway functionality
+paymentOptions.forEach(option => {
+  option.addEventListener('click', () => {
+    const paymentMethod = option.querySelector('.payment-title').textContent;
+    
+    if (paymentMethod === 'USSD Payment') {
+      // Show USSD modal
+      ussdModal.classList.add('active');
+      return;
+    }
+    
+    document.getElementById('payment-modal-title').textContent = `Pay with ${paymentMethod}`;
+    paymentMethodInput.value = paymentMethod;
+    
+    // Show/hide appropriate input fields
+    if (paymentMethod === 'Credit/Debit Card') {
+      phoneInputGroup.style.display = 'none';
+      cardInputGroup.style.display = 'block';
+      cardDetailsGroup.style.display = 'block';
+    } else {
+      phoneInputGroup.style.display = 'block';
+      cardInputGroup.style.display = 'none';
+      cardDetailsGroup.style.display = 'none';
+    }
+    
+    // Reset form
+    paymentAmountInput.value = '';
+    paymentPhoneInput.value = '';
+    cardNumberInput.value = '';
+    cardExpiryInput.value = '';
+    cardCvvInput.value = '';
+    
+    paymentModal.classList.add('active');
+  });
+});
+
+// USSD Payment functionality
+initiateUssdBtn.addEventListener('click', () => {
+  const amount = parseFloat(ussdAmountInput.value);
+  const method = ussdMethodInput.value;
+  
+  if (!amount || amount <= 0) {
+    alert('Please enter a valid amount');
+    return;
+  }
+  
+  // Generate USSD code based on method
+  let ussdCode = '';
+  switch(method) {
+    case 'M-Pesa':
+      ussdCode = `*150*88*1*${amount}#`;
+      break;
+    case 'Tigo Pesa':
+      ussdCode = `*150*01*1*${amount}#`;
+      break;
+    case 'Airtel Money':
+      ussdCode = `*150*60*1*${amount}#`;
+      break;
+    case 'Halopesa':
+      ussdCode = `*150*99*1*${amount}#`;
+      break;
+    case 'TTCL':
+      ussdCode = `*150*77*1*${amount}#`;
+      break;
+    default:
+      ussdCode = `*150*88*1*${amount}#`;
+  }
+  
+  // Display the USSD code
+  ussdCodeDisplay.textContent = ussdCode;
+  
+  // Show instructions for dialing
+  alert(`To complete your payment:\n\n1. Dial ${ussdCode} on your phone\n2. Follow the prompts\n3. Enter your PIN when requested\n4. Wait for confirmation\n\nAfter completing the payment, your balance will be updated automatically.`);
+  
+  // Close modal
+  ussdModal.classList.remove('active');
+  
+  // Show processing status
+  paymentStatusEl.innerHTML = `<div class="payment-status payment-processing">
+    <i class="fas fa-spinner fa-spin"></i> USSD payment initiated. Please complete the transaction on your phone...
+  </div>`;
+  paymentStatusEl.style.display = 'block';
+  
+  // Simulate checking for payment completion (in a real app, this would be a webhook or API call)
+  setTimeout(async () => {
+    // 85% success rate for simulation
+    const isSuccess = Math.random() < 0.85;
+    
+    if (isSuccess) {
+      // Payment successful
+      paymentStatusEl.innerHTML = `<div class="payment-status payment-success">
+        <i class="fas fa-check-circle"></i> USSD payment successful! TZS ${amount.toLocaleString()} added to your account.
+      </div>`;
+      
+      // Update balance
+      const currentBalance = parseFloat(cardBalanceEl.textContent.replace('TZS ', '').replace(/,/g, ''));
+      const newBalance = currentBalance + amount;
+      cardBalanceEl.textContent = `TZS ${newBalance.toLocaleString()}`;
+      
+      // Update Firebase
+      try {
+        const userDocRef = doc(db, `artifacts/${appId}/users/${auth.currentUser.uid}/profile/main`);
+        await updateDoc(userDocRef, {
+          balance: newBalance,
+          transactions: arrayUnion({
+            type: 'deposit',
+            amount: amount,
+            method: `USSD (${method})`,
+            date: new Date().toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            }),
+            status: 'completed'
+          })
+        });
+      } catch (error) {
+        console.error("Error updating USSD payment:", error);
+      }
+    } else {
+      // Payment failed
+      paymentStatusEl.innerHTML = `<div class="payment-status payment-failed">
+        <i class="fas fa-times-circle"></i> USSD payment failed or was cancelled. Please try again.
+      </div>`;
+    }
+    
+    // Hide status after some time
+    setTimeout(() => {
+      paymentStatusEl.style.display = 'none';
+    }, 5000);
+  }, 5000);
+});
+
+// Process payment
+confirmPaymentBtn.addEventListener('click', async () => {
+  const method = paymentMethodInput.value;
+  const amount = parseFloat(paymentAmountInput.value);
+  
+  if (!amount || amount <= 0) {
+    alert('Please enter a valid amount');
+    return;
+  }
+  
+  // Validate inputs based on payment method
+  if (method !== 'Credit/Debit Card') {
+    const phone = paymentPhoneInput.value;
+    if (!phone || phone.length < 9) {
+      alert('Please enter a valid phone number');
+      return;
+    }
+  } else {
+    const cardNumber = cardNumberInput.value;
+    const cardExpiry = cardExpiryInput.value;
+    const cardCvv = cardCvvInput.value;
+    
+    if (!cardNumber || cardNumber.replace(/\s/g, '').length !== 16) {
+      alert('Please enter a valid 16-digit card number');
+      return;
+    }
+    
+    if (!cardExpiry || !/^\d{2}\/\d{2}$/.test(cardExpiry)) {
+      alert('Please enter a valid expiry date (MM/YY)');
+      return;
+    }
+    
+    if (!cardCvv || cardCvv.length !== 3) {
+      alert('Please enter a valid 3-digit CVV');
+      return;
+    }
+  }
+  
+  // Show processing status
+  paymentStatusEl.innerHTML = `<div class="payment-status payment-processing">
+    <i class="fas fa-spinner fa-spin"></i> Processing payment...
+  </div>`;
+  paymentStatusEl.style.display = 'block';
+  
+  // Simulate payment processing
+  setTimeout(async () => {
+    // 90% success rate for simulation
+    const isSuccess = Math.random() < 0.9;
+    
+    if (isSuccess) {
+      // Payment successful
+      paymentStatusEl.innerHTML = `<div class="payment-status payment-success">
+        <i class="fas fa-check-circle"></i> Payment successful! TZS ${amount.toLocaleString()} added to your account.
+      </div>`;
+      
+      // Update balance
+      const currentBalance = parseFloat(cardBalanceEl.textContent.replace('TZS ', '').replace(/,/g, ''));
+      const newBalance = currentBalance + amount;
+      cardBalanceEl.textContent = `TZS ${newBalance.toLocaleString()}`;
+      
+      // Update Firebase
+      try {
+        const userDocRef = doc(db, `artifacts/${appId}/users/${auth.currentUser.uid}/profile/main`);
+        await updateDoc(userDocRef, {
+          balance: newBalance,
+          transactions: arrayUnion({
+            type: 'deposit',
+            amount: amount,
+            method: method,
+            date: new Date().toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            }),
+            status: 'completed'
+          })
+        });
+      } catch (error) {
+        console.error("Error updating payment:", error);
+      }
+    } else {
+      // Payment failed
+      paymentStatusEl.innerHTML = `<div class="payment-status payment-failed">
+        <i class="fas fa-times-circle"></i> Payment failed. Please try again or use a different payment method.
+      </div>`;
+    }
+    
+    // Close modal after showing status
+    setTimeout(() => {
+      paymentModal.classList.remove('active');
+      paymentStatusEl.style.display = 'none';
+    }, 3000);
+  }, 2000);
+});
+
+// Close modals
+closeModalBtns.forEach(button => {
+  button.addEventListener('click', () => {
+    depositModal.classList.remove('active');
+    withdrawModal.classList.remove('active');
+    investModal.classList.remove('active');
+    paymentModal.classList.remove('active');
+    ussdModal.classList.remove('active');
+  });
+});
+
+// Settings functionality
+saveSettingsBtn.addEventListener('click', async () => {
+  const newName = userNameInput.value;
+  
+  if (newName) {
+    cardUserNameEl.textContent = newName;
+    profileUserNameEl.textContent = newName;
+    
+    // Update name in Firebase
+    try {
+      const userDocRef = doc(db, `artifacts/${appId}/users/${auth.currentUser.uid}/profile/main`);
+      await updateDoc(userDocRef, {
+        fullName: newName
+      });
+    } catch (error) {
+      console.error("Error updating name:", error);
+    }
+    
+    alert('Name updated successfully!');
+  }
+  
+  // Clear password fields
+  document.getElementById('old-password').value = '';
+  document.getElementById('new-password').value = '';
+  document.getElementById('repeat-password').value = '';
+});
+
+// Firebase auth state listener
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    await auth.currentUser.reload();
+
+    // Get user data from Firestore
+    try {
+      const userDocRef = doc(db, `artifacts/${appId}/users/${user.uid}/profile/main`);
+      const userSnap = await getDoc(userDocRef);
+
+      if (userSnap.exists()) {
+        const data = userSnap.data();
+        
+        // Update UI with Firebase data
+        const displayName = data.fullName || user.displayName || "No Name";
+        const phone = data.phoneNumber || "-";
+        const balance = data.balance || 0;
+        
+        cardUserNameEl.textContent = displayName;
+        cardPhoneEl.textContent = phone;
+        cardBalanceEl.textContent = `TZS ${balance.toLocaleString()}`;
+        profileUserNameEl.textContent = displayName;
+        profileUserPhoneEl.textContent = phone;
+        userNameInput.value = displayName;
+        phoneNumberInput.value = phone;
+        depositPhoneNumberEl.textContent = phone;
+      } else {
+        // Set default values if no document exists
+        cardUserNameEl.textContent = user.displayName || "No Name";
+        cardPhoneEl.textContent = "-";
+        cardBalanceEl.textContent = "TZS 0.00";
+        profileUserNameEl.textContent = user.displayName || "No Name";
+        profileUserPhoneEl.textContent = "-";
+        userNameInput.value = user.displayName || "";
+        phoneNumberInput.value = "-";
+        depositPhoneNumberEl.textContent = "-";
+      }
+    } catch (err) {
+      console.error("Error fetching user document:", err);
+      // Fallback values
+      cardUserNameEl.textContent = user.displayName || "No Name";
+      cardPhoneEl.textContent = "-";
+      cardBalanceEl.textContent = "TZS 0.00";
+      profileUserNameEl.textContent = user.displayName || "No Name";
+      profileUserPhoneEl.textContent = "-";
+      userNameInput.value = user.displayName || "";
+      phoneNumberInput.value = "-";
+      depositPhoneNumberEl.textContent = "-";
+    }
+  } else {
+    window.location.href = "login.html";
+  }
+});
+
+// Logout
+logoutBtn.addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.href = "login.html";
+});
+</script>
+</body>
+</html>
